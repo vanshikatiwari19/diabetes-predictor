@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DiabetaPredict — Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body class="login-page">
+
+<!-- Animated background grid -->
+<div class="bg-grid"></div>
+<div class="bg-orb orb-1"></div>
+<div class="bg-orb orb-2"></div>
+
+<div class="login-shell">
+
+  <!-- Left panel -->
+  <div class="login-left">
+    <div class="login-left-inner">
+      <div class="login-logo">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+          <rect width="40" height="40" rx="10" fill="rgba(45,226,192,0.1)" stroke="rgba(45,226,192,0.4)" stroke-width="1"/>
+          <path d="M8 20 L13 20 L16 12 L20 28 L24 16 L27 20 L32 20" stroke="#2de2c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h1 class="login-brand">Diabetes<span>Predictor</span></h1>
+      <p class="login-tagline">Clinical-grade AI risk assessment powered by machine learning.</p>
+
+      <div class="login-stats">
+        <div class="stat-item">
+          <div class="stat-val">442</div>
+          <div class="stat-lbl">Training Records</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <div class="stat-val">10</div>
+          <div class="stat-lbl">Biomarkers</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <div class="stat-val">3</div>
+          <div class="stat-lbl">Risk Levels</div>
+        </div>
+      </div>
+
+      <div class="login-features">
+        <div class="lf-row">
+          <span class="lf-dot"></span>
+          <span>Real-time progression prediction</span>
+        </div>
+        <div class="lf-row">
+          <span class="lf-dot"></span>
+          <span>Interactive feature importance graphs</span>
+        </div>
+        <div class="lf-row">
+          <span class="lf-dot"></span>
+          <span>Risk heatmap visualization</span>
+        </div>
+        <div class="lf-row">
+          <span class="lf-dot"></span>
+          <span>Prediction history tracking</span>
+        </div>
+      </div>
+
+      <!-- Decorative ECG line -->
+      <svg class="ecg-line" viewBox="0 0 300 60" fill="none" preserveAspectRatio="none">
+        <path d="M0 30 L40 30 L55 30 L65 5 L75 55 L85 30 L100 30 L140 30 L155 30 L165 5 L175 55 L185 30 L200 30 L240 30 L255 30 L265 5 L275 55 L285 30 L300 30"
+              stroke="rgba(45,226,192,0.4)" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- Right panel: form -->
+  <div class="login-right">
+    <div class="login-form-box">
+      <h2 class="lf-title">Welcome back</h2>
+      <p class="lf-sub">Sign in to access the prediction dashboard</p>
+
+      {% if error %}
+      <div class="login-error">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#ef4444" stroke-width="1.5"/><path d="M8 5v3M8 11h.01" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round"/></svg>
+        {{ error }}
+      </div>
+      {% endif %}
+
+      <form method="POST" action="/login" class="login-form">
+        <div class="lf-field">
+          <label for="username">Username</label>
+          <div class="lf-input-wrap">
+            <svg class="lf-icon" width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M2 14c0-3.314 2.686-6 6-6s6 2.686 6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <input type="text" name="username" id="username" placeholder="admin" autocomplete="username" required />
+          </div>
+        </div>
+
+        <div class="lf-field">
+          <label for="password">Password</label>
+          <div class="lf-input-wrap">
+            <svg class="lf-icon" width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="3" y="7" width="10" height="7" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M5 7V5a3 3 0 016 0v2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <input type="password" name="password" id="password" placeholder="••••••••" autocomplete="current-password" required />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-login">
+          Sign In
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </form>
+
+      <div class="login-hint">
+        <span class="hint-label">Demo credentials</span>
+        <code>admin</code> / <code>password123</code>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DiabetaPredict — Prediction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body class="predict-page">
+
+<div class="bg-grid"></div>
+<div class="bg-orb orb-1"></div>
+<div class="bg-orb orb-2"></div>
+
+<!-- Navbar -->
+<nav class="topnav">
+  <div class="topnav-inner">
+    <div class="nav-brand">
+      <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
+        <rect width="40" height="40" rx="10" fill="rgba(45,226,192,0.1)" stroke="rgba(45,226,192,0.4)" stroke-width="1"/>
+        <path d="M8 20 L13 20 L16 12 L20 28 L24 16 L27 20 L32 20" stroke="#2de2c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Diabetes<em>Predictor</em></span>
+    </div>
+    <div class="nav-right">
+      <a href="{{ url_for('dashboard') }}" class="nav-link-back">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        Dashboard
+      </a>
+      <span class="nav-user">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="5" r="3" stroke="currentColor" stroke-width="1.5"/><path d="M2 14c0-3.314 2.686-6 6-6s6 2.686 6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        {{ username }}
+      </span>
+      <a href="{{ url_for('logout') }}" class="nav-logout">Sign Out</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Page header -->
+<header class="predict-header">
+  <div class="predict-header-inner">
+    <div class="ph-left">
+      <h1 class="ph-title">Diabetes Predictor</h1>
+    </div>
+    <div class="ph-right">
+      <!-- Animated ECG SVG -->
+      <svg class="header-ecg" viewBox="0 0 360 80" fill="none" preserveAspectRatio="xMidYMid meet">
+        <path class="ecg-pulse" d="M0 40 L50 40 L65 40 L75 10 L85 70 L95 40 L115 40 L165 40 L180 40 L190 10 L200 70 L210 40 L230 40 L280 40 L295 40 L305 10 L315 70 L325 40 L360 40"
+              stroke="#2de2c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<main class="predict-main">
+
+  <!-- Error -->
+  {% if error_message %}
+  <div class="error-banner">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#ef4444" stroke-width="1.5"/><path d="M8 5v3M8 11h.01" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round"/></svg>
+    {{ error_message }}
+  </div>
+  {% endif %}
+
+  <div class="predict-grid">
+
+    <!-- ── LEFT: Input Form ──────────────────────────────────── -->
+    <div class="predict-col-form">
+      <div class="glass-card">
+        <div class="card-head">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="2" y="2" width="14" height="14" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M6 9h6M9 6v6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>Patient Biomarkers</span>
+        </div>
+        <p class="card-hint">All values are mean-centered &amp; scaled (sklearn normalization). Range: approx −0.2 to +0.2.</p>
+
+        <form method="POST" action="/" id="predictionForm" novalidate>
+
+          <div class="field-section-label">Demographics</div>
+          <div class="fields-grid">
+            {% for feat in ['age', 'sex', 'bmi', 'bp'] %}
+            <div class="field-wrap">
+              <label for="{{ feat }}">{{ feature_labels[feat] }}</label>
+              <input
+                type="number" step="0.0001"
+                name="{{ feat }}" id="{{ feat }}"
+                class="field-input"
+                placeholder="e.g. 0.038"
+                value="{{ form_values.get(feat, '') }}"
+                required
+              />
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="field-section-label" style="margin-top:1.2rem">Blood Panel</div>
+          <div class="fields-grid">
+            {% for feat in ['s1','s2','s3','s4','s5','s6'] %}
+            <div class="field-wrap">
+              <label for="{{ feat }}">{{ feature_labels[feat] }}</label>
+              <input
+                type="number" step="0.0001"
+                name="{{ feat }}" id="{{ feat }}"
+                class="field-input"
+                placeholder="e.g. -0.044"
+                value="{{ form_values.get(feat, '') }}"
+                required
+              />
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-predict">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2L14 8L8 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M2 8h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              Run Prediction
+            </button>
+            <button type="button" class="btn-sample" id="fillSample">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              Sample Data
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ── RIGHT: Results + Charts ──────────────────────────── -->
+    <div class="predict-col-results">
+
+      <!-- Result badge + score (shown after prediction) -->
+      {% if prediction %}
+      <div class="result-panel result-panel--{{ prediction.risk.cls }}" id="resultPanel">
+        <div class="result-top">
+          <div class="result-badge badge-{{ prediction.risk.cls }}">{{ prediction.risk.label }}</div>
+          <div class="result-score-block">
+            <span class="result-score-num">{{ prediction.score }}</span>
+            <span class="result-score-lbl">Progression Score</span>
+          </div>
+        </div>
+        <!-- Risk meter -->
+        <div class="risk-meter-wrap">
+          <div class="risk-meter-track">
+            <div class="risk-meter-fill" data-pct="{{ prediction.risk.pct }}" style="width:0%"></div>
+          </div>
+          <div class="risk-scale-labels">
+            <span>Low &lt;100</span>
+            <span>Moderate 100–200</span>
+            <span>High &gt;200</span>
+          </div>
+        </div>
+        <p class="result-note">
+          {% if prediction.risk.cls == 'low' %}
+            Minimal progression indicators detected. Routine monitoring recommended.
+          {% elif prediction.risk.cls == 'moderate' %}
+            Moderate risk markers detected. Lifestyle interventions advised.
+          {% else %}
+            Elevated progression risk detected. Immediate clinical review advised.
+          {% endif %}
+        </p>
+      </div>
+      {% endif %}
+
+      <!-- Feature Importance Chart -->
+      <div class="glass-card chart-card">
+        <div class="card-head">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M3 14V9M7 14V5M11 14V8M15 14V3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>Feature Importance</span>
+          <span class="card-head-badge">Model Weights</span>
+        </div>
+        <div class="chart-container">
+          <canvas id="featureChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Risk Heatmap (shown after prediction) -->
+      {% if prediction %}
+      <div class="glass-card chart-card" id="heatmapCard">
+        <div class="card-head">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><rect x="2" y="2" width="5" height="5" rx="1" fill="currentColor" opacity="0.8"/><rect x="9" y="2" width="7" height="5" rx="1" fill="currentColor" opacity="0.4"/><rect x="2" y="9" width="7" height="7" rx="1" fill="currentColor" opacity="0.6"/><rect x="11" y="9" width="5" height="7" rx="1" fill="currentColor" opacity="0.3"/></svg>
+          <span>Risk Intensity Heatmap</span>
+          <span class="card-head-badge">Per Feature</span>
+        </div>
+        <div class="chart-container" style="height:200px">
+          <canvas id="heatmapChart"></canvas>
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </div><!-- /predict-grid -->
+
+  <!-- History -->
+  {% if history %}
+  <div class="glass-card history-card">
+    <div class="card-head">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="1.5"/><path d="M9 6v3l2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span>Prediction History</span>
+      <button class="btn-clear" id="clearHistory">Clear</button>
+    </div>
+    <div class="history-table-wrap">
+      <table class="history-table">
+        <thead>
+          <tr><th>Time</th><th>User</th><th>Score</th><th>Risk</th></tr>
+        </thead>
+        <tbody>
+          {% for entry in history %}
+          <tr>
+            <td class="muted">{{ entry.timestamp }}</td>
+            <td><span class="user-chip">{{ entry.user }}</span></td>
+            <td><strong>{{ entry.score }}</strong></td>
+            <td><span class="risk-chip chip-{{ entry.cls }}">{{ entry.risk }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+
+</main>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<script>
+  const FI_LABELS = {{ fi_labels_json | safe }};
+  const FI_VALUES = {{ fi_values_json | safe }};
+  {% if prediction %}
+  const PREDICTION = {
+    score: {{ prediction.score }},
+    riskCls: "{{ prediction.risk.cls }}",
+    pct: {{ prediction.risk.pct }},
+  };
+  {% else %}
+  const PREDICTION = null;
+  {% endif %}
+</script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/chart_init.js') }}"></script>
+</body>
+</html>
